@@ -1,0 +1,52 @@
+# First Order Logic Resolution
+# Prove: John likes peanuts
+
+clauses = [
+    ["~food(x)", "likes(John,x)"],
+    ["food(Peanuts)"],
+    ["~eats(x,y)", "killed(x)", "food(y)"],
+    ["eats(Anil,Peanuts)"],
+    ["alive(Anil)"],
+    ["killed(x)", "alive(x)"],
+    ["~alive(x)", "~killed(x)"],
+    ["~likes(John,Peanuts)"]  # Negated goal
+]
+
+# Resolution function
+def resolve(c1, c2):
+
+    for literal in c1:
+        if literal.startswith("~"):
+            opposite = literal[1:]
+        else:
+            opposite = "~" + literal
+
+        if opposite in c2:
+            new_clause = [
+                x for x in c1 if x != literal
+            ] + [
+                x for x in c2 if x != opposite
+            ]
+
+            return new_clause
+
+    return None
+
+
+# Apply resolution repeatedly
+print("FOL Resolution Proof")
+
+for i in range(len(clauses)):
+    for j in range(i + 1, len(clauses)):
+
+        result = resolve(clauses[i], clauses[j])
+
+        if result == []:
+            print("Empty clause found")
+            print("Hence, John likes peanuts is proved")
+            exit()
+
+        if result is not None:
+            print("Resolvent:", result)
+
+print("Resolution completed")
