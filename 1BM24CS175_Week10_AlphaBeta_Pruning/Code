@@ -1,0 +1,76 @@
+
+# Alpha-Beta Pruning
+# MAX root, as given in the PPT
+
+pruned = []
+
+def alpha_beta(node, alpha, beta, maximizing):
+
+    # Leaf node
+    if isinstance(node, int):
+        return node
+
+    # MAX node
+    if maximizing:
+        value = float('-inf')
+
+        for i, child in enumerate(node):
+
+            # Pruning condition
+            if alpha >= beta:
+                pruned.extend(get_leaves(node[i:]))
+                break
+
+            value = max(
+                value,
+                alpha_beta(child, alpha, beta, False)
+                )
+
+            alpha = max(alpha, value)
+
+        return value
+
+    # MIN node
+    else:
+        value = float('inf')
+
+        for i, child in enumerate(node):
+
+            if alpha >= beta:
+                pruned.extend(get_leaves(node[i:]))
+                break
+
+            value = min(
+                value,
+                alpha_beta(child, alpha, beta, True)
+                )
+
+            beta = min(beta, value)
+
+        return value
+
+
+# Get leaf values from pruned branches
+def get_leaves(node):
+    if isinstance(node, int):
+        return [node]
+
+    result = []
+    for child in node:
+        result.extend(get_leaves(child))
+
+    return result
+
+
+# Given tree from the PPT
+tree = [
+    [[10, 9], [14, 18]],
+    [[5, 4], [50, 3]]
+]
+
+result = alpha_beta(
+    tree, float('-inf'), float('inf'), True
+)
+
+print("Root Value:", result)
+print("Pruned Nodes:", pruned)
